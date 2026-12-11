@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111313">
+  <meta name="description" content="Private browser-to-browser chat and calls. Connect with a personal ID.">
+  <title>Relay — Private chat and calls</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Relay home">
+        <img src="/mark.svg" alt="" width="34" height="34">
+        <span>relay<span class="brand-dot">.</span></span>
+      </a>
+      <div class="identity">
+        <div class="identity-text"><span>Your personal ID</span><strong id="personal-id">Connecting…</strong></div>
+        <button id="copy-id" class="icon-button copy" aria-label="Copy personal ID" title="Copy personal ID" disabled data-icon="copy"></button>
+      </div>
+      <div class="network" id="network" role="status"><i></i><span>Connecting</span></div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar" aria-label="Friends and requests">
+        <div class="sidebar-head">
+          <div class="sidebar-title"><h2>Friends</h2><span id="friend-count">0</span></div>
+          <button class="button primary wide" id="add-friend"><span data-icon="user-plus"></span> Add a friend</button>
+        </div>
+        <div class="sidebar-scroll">
+          <section id="requests" class="requests" aria-label="Connection requests" hidden>
+            <h3>Requests</h3><div id="request-list"></div>
+          </section>
+          <section aria-label="Connections">
+            <h3>Connections</h3>
+            <div id="friend-list"></div>
+            <div class="empty-friends" id="empty-friends">
+              <span class="empty-friends-icon" data-icon="users"></span>
+              <div><strong>No friends yet</strong><p>Add someone using their ID.</p></div>
+            </div>
+          </section>
+          <section id="blocked" aria-label="Blocked contacts" hidden>
+            <h3>Blocked</h3><div id="blocked-list"></div>
+          </section>
+        </div>
+        <div class="sidebar-foot"><span data-icon="shield"></span> Invite-only conversations</div>
+      </aside>
+      <button id="backdrop" class="backdrop" type="button" aria-label="Close friends" hidden></button>
+
+      <main class="main">
+        <header class="conversation-head">
+          <button class="icon-button mobile-friends" id="mobile-friends" aria-label="Show friends" aria-expanded="false" aria-controls="sidebar" data-icon="menu"></button>
+          <div id="conversation-icon" class="header-icon" data-icon="message"></div>
+          <div class="conversation-heading">
+            <h1 id="conversation-title">Messages</h1>
+            <p id="conversation-subtitle">Your private conversations</p>
+          </div>
+          <button class="icon-button head-action" id="start-call" aria-label="Start a call" title="Start a call" data-icon="phone" hidden></button>
+          <button class="icon-button head-action" id="contact-options" aria-label="Manage contact" title="Manage contact" data-icon="more" hidden></button>
+        </header>
+
+        <section class="call-area" id="call-area" aria-label="Call" hidden>
+          <div class="call-top">
+            <div class="call-badge"><i></i><strong id="call-label"></strong></div>
+            <span id="call-status" role="status"></span>
+          </div>
+          <div id="tiles" class="tiles" hidden>
+            <div class="tile" id="peer-tile">
+              <video id="peer-video" autoplay muted playsinline hidden></video>
+              <div class="tile-fallback" id="peer-fallback"><span data-icon="user"></span></div>
+              <span class="tile-label" id="peer-label"></span>
+            </div>
+            <div class="tile" id="local-tile">
+              <video id="local-video" autoplay muted playsinline hidden></video>
+              <div class="tile-fallback" id="local-fallback"><span data-icon="user"></span></div>
+              <span class="tile-label" id="local-label">You · Mic off · Camera off</span>
+            </div>
+            <div class="tile screen-tile" id="peer-screen-tile" hidden>
+              <video id="peer-screen" autoplay muted playsinline></video><span class="tile-label">Their screen</span>
+            </div>
+            <div class="tile screen-tile" id="local-screen-tile" hidden>
+              <video id="local-screen" autoplay muted playsinline></video><span class="tile-label">Your screen</span>
+            </div>
+          </div>
+          <audio id="peer-audio" autoplay></audio>
+          <div class="ring-actions" id="ring-actions" hidden>
+            <button class="button secondary" id="decline-call"><span data-icon="hangup"></span> Decline</button>
+            <button class="button primary" id="accept-call"><span data-icon="phone"></span> Accept</button>
+          </div>
+          <button id="play-audio" class="button secondary" hidden>Play call audio</button>
+        </section>
+
+        <div class="conversation" id="conversation">
+          <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+            <div class="emblem" aria-hidden="true">
+              <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+              <span class="star star-one"></span><span class="star star-two"></span><span class="star star-three"></span>
+              <div class="emblem-icon" data-icon="message"></div>
+            </div>
+            <h2 id="welcome-title">Start a conversation</h2>
+            <p>Share your personal ID or add a friend with theirs.<br class="desktop-break"> Once you’re connected, you can chat, call, and share your screen.</p>
+            <div class="welcome-actions">
+              <button class="button primary" id="welcome-add"><span data-icon="user-plus"></span> Add a friend</button>
+              <button class="button secondary" id="welcome-copy" disabled><span data-icon="copy"></span> Copy my ID</button>
+            </div>
+          </section>
+          <section class="thread" id="thread" aria-label="Message history" hidden>
+            <div id="thread-empty" class="thread-empty"><span data-icon="message"></span><p>No messages yet</p></div>
+            <div id="messages" role="log" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="compose-wrap" id="compose-wrap" hidden>
+          <p class="compose-status" id="compose-status" role="status"></p>
+          <form class="compose" id="compose">
+            <input id="message-input" aria-label="Message" maxlength="2000" autocomplete="off" placeholder="Write a message…">
+            <button class="button primary send" aria-label="Send message" type="submit" data-icon="send"></button>
+          </form>
+        </div>
+
+        <footer class="controls" aria-label="Call controls">
+          <div class="control-context">
+            <div class="context-icon" data-icon="headphones"></div>
+            <div><strong>Call controls</strong><span id="control-caption">No active call</span></div>
+          </div>
+          <div class="control-buttons">
+            <button class="control" id="microphone" aria-pressed="false" disabled><span data-icon="mic-off"></span><span>Mic</span></button>
+            <button class="control" id="camera" aria-pressed="false" disabled><span data-icon="camera-off"></span><span>Camera</span></button>
+            <button class="control" id="screen" aria-pressed="false" disabled><span data-icon="screen"></span><span>Share screen</span></button>
+            <button class="control leave" id="end-call" disabled><span data-icon="hangup"></span><span>End call</span></button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form class="dialog-body" id="add-form">
+      <div class="dialog-head"><span class="dialog-icon" data-icon="user-plus"></span><button type="button" class="icon-button" data-close aria-label="Close" data-icon="close"></button></div>
+      <h2 id="add-title">Add a friend</h2>
+      <p>Enter their personal ID to send a connection request.</p>
+      <label for="friend-id">Personal ID</label>
+      <input id="friend-id" type="text" placeholder="XXXX-XXXX-XXXX" maxlength="20" spellcheck="false" autocomplete="off" autocapitalize="characters" required>
+      <p class="form-error" id="add-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancel</button><button type="submit" class="button primary" id="send-request">Send request</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="contact-dialog" aria-labelledby="contact-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><span class="dialog-icon" data-icon="user"></span><button type="button" class="icon-button" data-close aria-label="Close" data-icon="close"></button></div>
+      <h2 id="contact-title">Manage contact</h2>
+      <p class="mono" id="manage-id"></p>
+      <div class="manage-actions">
+        <button class="button secondary" id="remove-contact"><span data-icon="unlink"></span> Disconnect</button>
+        <button class="button secondary" id="block-contact"><span data-icon="block"></span> Block</button>
+        <button class="button secondary" id="report-contact"><span data-icon="flag"></span> Report</button>
+      </div>
+      <form class="report-form" id="report-form" hidden>
+        <label for="report-reason">What happened?</label>
+        <textarea id="report-reason" maxlength="500" rows="3" required placeholder="Describe the issue"></textarea>
+        <button class="button primary" type="submit">Submit report</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

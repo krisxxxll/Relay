@@ -1,0 +1,15 @@
+{
+  "name": "relay-communication",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/ws", "/admin/reports"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "DIRECTORY", "class_name": "RelayDirectory" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayDirectory"] }]
+}
